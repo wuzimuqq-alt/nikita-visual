@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Никита Коваленков — Видео, Фото, Монтаж</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --surface: #121212;
+      --text: #f2efe9;
+      --muted: #8a867e;
+      --border: rgba(242, 239, 233, 0.14);
+      --border-strong: rgba(242, 239, 233, 0.35);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 11, 11, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 28px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero { padding: 96px 0 84px; border-bottom: 1px solid var(--border); }
+    .hero-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 40px; }
+    .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 7.5vw, 96px); line-height: 0.96; letter-spacing: -0.02em; max-width: 980px; margin-bottom: 32px; }
+    .hero h1 em { font-style: italic; color: #d6cfc2; }
+    .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 32px; }
+    .hero-desc { max-width: 480px; font-size: 15px; color: var(--muted); font-weight: 300; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+    .btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-primary:hover { background: transparent; color: var(--text); }
+
+    section { padding: 84px 0; border-bottom: 1px solid var(--border); }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin-bottom: 44px; }
+    .section-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .section-title { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4.5vw, 54px); line-height: 1.05; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn { padding: 8px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); transition: all 0.2s ease; }
+    .filter-btn:hover, .filter-btn.active { color: var(--bg); background: var(--text); border-color: var(--text); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 48px 24px;
+      border: 1px dashed var(--border);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .card { cursor: pointer; display: flex; flex-direction: column; border: 1px solid var(--border); background: var(--surface); transition: border-color 0.35s ease, transform 0.35s ease; }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-3px); }
+    .card-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #161513; border-bottom: 1px solid var(--border); }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.04) saturate(0.9); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease; }
+    .card:hover .card-media img { transform: scale(1.04); filter: contrast(1.08) saturate(1); }
+
+    .poster-placeholder {
+      width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 24px; text-align: center;
+      background: linear-gradient(135deg, #1a1816 0%, #0d0d0d 55%, #24201c 100%);
+    }
+    .poster-center { font-family: var(--serif); font-style: italic; font-size: clamp(24px, 3vw, 34px); color: rgba(242, 239, 233, 0.9); }
+
+    .card-badge {
+      position: absolute; top: 14px; left: 14px; z-index: 2;
+      padding: 4px 9px; background: rgba(11, 11, 11, 0.82);
+      border: 1px solid var(--border); font-family: var(--mono);
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    .card-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .card-title { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 1.15; }
+    .card-year { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .card-meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+
+    /* Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 32px; align-items: start; }
+    .calc-panel, .calc-summary { border: 1px solid var(--border); background: var(--surface); padding: 28px; }
+    .calc-group { margin-bottom: 28px; }
+    .calc-group:last-child { margin-bottom: 0; }
+    .calc-label { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .calc-label strong { color: var(--text); font-weight: 400; }
+
+    .type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .type-btn { text-align: left; padding: 14px 16px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.01); transition: all 0.2s ease; }
+    .type-btn span { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+    .type-btn small { display: block; font-size: 12px; color: var(--muted); }
+    .type-btn.active { border-color: var(--text); background: var(--text); color: var(--bg); }
+    .type-btn.active small { color: #3a3834; }
+
+    input[type="range"] { width: 100%; accent-color: var(--text); cursor: pointer; }
+
+    .addons { display: grid; gap: 10px; }
+    .addon-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); cursor: pointer; transition: border-color 0.2s ease; }
+    .addon-item:hover { border-color: var(--border-strong); }
+    .addon-left { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .addon-left input { accent-color: var(--text); width: 15px; height: 15px; cursor: pointer; }
+    .addon-price { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    .summary-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .summary-lines { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .summary-line { display: flex; justify-content: space-between; gap: 12px; }
+    .summary-line span:last-child { color: var(--text); font-family: var(--mono); font-size: 12px; }
+
+    .summary-total { padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .summary-total small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .price-value { font-family: var(--serif); font-size: clamp(32px, 4vw, 44px); line-height: 1; }
+    .summary-actions { display: flex; flex-direction: column; gap: 10px; }
+    .copy-hint { min-height: 18px; font-family: var(--mono); font-size: 11px; color: #c8d6b9; text-align: center; }
+
+    footer { padding: 44px 0 60px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .footer-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .footer-right a:hover { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(5, 5, 5, 0.86); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto; background: #101010; border: 1px solid var(--border-strong); padding: 28px; position: relative; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .modal-close { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); padding: 4px 8px; border: 1px solid var(--border); }
+    .modal-close:hover { color: var(--text); border-color: var(--text); }
+    .modal-preview { aspect-ratio: 16 / 9; background: #171614; border: 1px solid var(--border); overflow: hidden; margin-bottom: 18px; }
+    .modal-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modal-specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .spec-box small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .spec-box span { font-family: var(--mono); font-size: 12px; }
+    .modal-desc { font-size: 15px; color: #d6d2c9; line-height: 1.65; margin-bottom: 20px; }
+
+    @media (max-width: 860px) {
+      .grid, .calc-grid { grid-template-columns: 1fr; }
+      .hero { padding: 64px 0 56px; }
+      section { padding: 56px 0; }
+      .modal-specs { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .nav-links { gap: 16px; }
+      .type-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">Никита Коваленков</a>
+      <nav class="nav-links">
+        <a href="#works">Работы</a>
+        <a href="#estimate">Смета</a>
+        <a href="#contact">Контакт</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-meta">
+          <span>ВИДЕО · ФОТО · МОНТАЖ</span>
+          <span>ЧЕЛЯБИНСК / УДАЛЁННО</span>
+        </div>
+        <h1>Кинематографичный визуал для <em>брендов</em>, ресторанов и людей.</h1>
+        <div class="hero-bottom">
+          <p class="hero-desc">
+            Снимаю атмосферные Reels, рекламные ролики, репортажную и коммерческую фотографию.
+            Работаю с ритмом, светом и цветом так, чтобы кадры цепляли с первой секунды.
+          </p>
+          <div class="hero-actions">
+            <a href="#works" class="btn btn-primary">Смотреть работы</a>
+            <a href="#estimate" class="btn">Рассчитать съёмку</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="works">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-label">Selected Works</div>
+            <h2 class="section-title">Избранные проекты</h2>
+          </div>
+          <div class="filters" id="filters">
+            <button class="filter-btn active" data-filter="ВСЕ">Все</button>
+            <button class="filter-btn" data-filter="ВИДЕО">Видео</button>
+            <button class="filter-btn" data-filter="ФОТО">Фото</button>
+            <button class="filter-btn" data-filter="МОНТАЖ">Монтаж</button>
+          </div>
+        </div>
+
+        <div class="grid" id="portfolioGrid">
+          <div class="empty-state">Загрузка проектов...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="estimate">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-label">Production Estimate</div>
+            <h2 class="section-title">Калькулятор сметы</h2>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-panel">
+            <div class="calc-group">
+              <div class="calc-label"><span>01 / Формат задачи</span></div>
+              <div class="type-grid" id="serviceTypes">
+                <button class="type-btn active" data-type="video">
+                  <span>Видеосъёмка (Reels)</span>
+                  <small>От 2 000–2 500 ₽ за ролик</small>
+                </button>
+                <button class="type-btn" data-type="photo">
+                  <span>Фотосъёмка</span>
+                  <small>От 3 000–4 000 ₽ в час</small>
+                </button>
+                <button class="type-btn" data-type="combo">
+                  <span>Комбо (Фото + Видео)</span>
+                  <small>Час съёмки + монтаж ролика</small>
+                </button>
+                <button class="type-btn" data-type="edit">
+                  <span>Только монтаж</span>
+                  <small>От 1 500 ₽ за ролик</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <div class="calc-label">
+                <span id="volumeLabel">02 / Количество роликов</span>
+                <strong id="volumeDisplay">1 шт.</strong>
+              </div>
+              <input type="range" id="volumeRange" min="1" max="10" value="1" />
+            </div>
+
+            <div class="calc-group">
+              <div class="calc-label"><span>03 / Дополнительно</span></div>
+              <div class="addons">
+                <label class="addon-item">
+                  <span class="addon-left">
+                    <input type="checkbox" class="addon-check" data-name="Дополнительный свет" data-price="1000" />
+                    Дополнительный свет
+                  </span>
+                  <span class="addon-price">+1 000 ₽</span>
+                </label>
+                <label class="addon-item">
+                  <span class="addon-left">
+                    <input type="checkbox" class="addon-check" data-name="Чистая запись звука / петличка" data-price="1000" />
+                    Чистая запись звука
+                  </span>
+                  <span class="addon-price">+1 000 ₽</span>
+                </label>
+                <label class="addon-item">
+                  <span class="addon-left">
+                    <input type="checkbox" class="addon-check" data-name="Срочная отдача (24–48 ч)" data-price="1500" />
+                    Срочная отдача (24–48 ч)
+                  </span>
+                  <span class="addon-price">+1 500 ₽</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-summary">
+            <div class="summary-title">Предварительный расчёт</div>
+            <div class="summary-lines" id="summaryLines"></div>
+            <div class="summary-total">
+              <small>Ориентировочная вилка</small>
+              <div class="price-value" id="priceRange">0 ₽</div>
+            </div>
+            <div class="summary-actions">
+              <button class="btn btn-primary" id="copyEstimateBtn">Скопировать расчёт</button>
+              <a class="btn" id="tgEstimateLink" href="https://t.me/Nikita_Kovalenkov" target="_blank" rel="noopener">Отправить в Telegram</a>
+              <div class="copy-hint" id="copyHint"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container footer-inner">
+      <span>© 2026 Никита Коваленков · Челябинск</span>
+      <div class="footer-right">
+        <a href="https://t.me/Nikita_Kovalenkov" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.instagram.com/nik.framecut/?hl=ru" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project View Modal -->
+  <div class="modal-backdrop" id="projectModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="section-label" id="modalCategory"></div>
+          <h3 class="section-title" id="modalTitle" style="font-size: 34px;"></h3>
+        </div>
+        <button class="modal-close" id="closeModalBtn">Закрыть ✕</button>
+      </div>
+
+      <div class="modal-preview" id="modalPreview"></div>
+
+      <div class="modal-specs">
+        <div class="spec-box">
+          <small>Формат / объём</small>
+          <span id="modalSpecs"></span>
+        </div>
+        <div class="spec-box">
+          <small>Год</small>
+          <span id="modalYear"></span>
+        </div>
+        <div class="spec-box">
+          <small>Роль</small>
+          <span id="modalRole"></span>
+        </div>
+      </div>
+
+      <p class="modal-desc" id="modalDesc"></p>
+      <div id="modalLinkWrap"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. НАСТРОЙКИ
+    // =========================================================
+    const TELEGRAM_USERNAME = 'Nikita_Kovalenkov';
+
+    // Твоя опубликованная Google Таблица (CSV)
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1JodvtOaikVVvMz_b2GCkf-1TRpzqpOD875XRqeN7K1_FOiSGa0uHwN0x6YLqxpvsY-SwPiC6kgUL/pub?gid=0&single=true&output=csv';
+
+    let projects = [];
+    let activeFilter = 'ВСЕ';
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(field.trim());
+            if (row.some(cell => cell !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+
+      return rows.slice(1).map((cols, idx) => {
+        const obj = { id: 'p_' + idx };
+        headers.forEach((h, i) => {
+          obj[h] = cols[i] || '';
+        });
+        return {
+          id: obj.id,
+          title: obj.title || '',
+          category: (obj.category || 'ВИДЕО').toUpperCase(),
+          specs: obj.specs || '',
+          year: obj.year || '2026',
+          role: obj.role || '',
+          cover: obj.cover || '',
+          videoUrl: obj.videourl || obj.videoUrl || '',
+          description: obj.description || ''
+        };
+      }).filter(p => p.title);
+    }
+
+    async function loadFromSheet() {
+      const grid = document.getElementById('portfolioGrid');
+      try {
+        const res = await fetch(SHEET_CSV_URL + '&t=' + Date.now());
+        if (!res.ok) throw new Error('Network error');
+        const csv = await res.text();
+        projects = parseCSV(csv);
+        renderGrid();
+      } catch (err) {
+        grid.innerHTML = `<div class="empty-state">Не удалось загрузить проекты. Проверь доступ к Google Таблице.</div>`;
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('portfolioGrid');
+      const filtered = activeFilter === 'ВСЕ'
+        ? projects
+        : projects.filter(p => p.category === activeFilter);
+
+      if (!projects.length) {
+        grid.innerHTML = `<div class="empty-state">Портфолио пополняется — первые кейсы скоро появятся здесь.</div>`;
+        return;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">В этой категории пока нет работ.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const mediaHtml = p.cover
+          ? `<img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+          : `<div class="poster-placeholder"><div class="poster-center">${escapeHtml(p.title)}</div></div>`;
+
+        return `
+          <article class="card" data-id="${escapeHtml(p.id)}">
+            <div class="card-media">
+              <span class="card-badge">${escapeHtml(p.category)}</span>
+              ${mediaHtml}
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3 class="card-title">${escapeHtml(p.title)}</h3>
+                <span class="card-year">${escapeHtml(p.year)}</span>
+              </div>
+              <div class="card-meta">${[p.specs, p.role].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', () => openProjectModal(card.dataset.id));
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    function openProjectModal(id) {
+      const p = projects.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('modalCategory').textContent = p.category;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalSpecs').textContent = p.specs || '—';
+      document.getElementById('modalYear').textContent = p.year || '—';
+      document.getElementById('modalRole').textContent = p.role || '—';
+      document.getElementById('modalDesc').textContent = p.description || '';
+
+      const preview = document.getElementById('modalPreview');
+      preview.innerHTML = p.cover
+        ? `<img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.title)}" />`
+        : `<div class="poster-placeholder"><div class="poster-center">${escapeHtml(p.title)}</div></div>`;
+
+      const linkWrap = document.getElementById('modalLinkWrap');
+      linkWrap.innerHTML = p.videoUrl
+        ? `<a href="${escapeHtml(p.videoUrl)}" target="_blank" rel="noopener" class="btn btn-primary">Смотреть проект ↗</a>`
+        : '';
+
+      document.getElementById('projectModal').classList.add('open');
+    }
+
+    const modalBackdrop = document.getElementById('projectModal');
+    document.getElementById('closeModalBtn').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    modalBackdrop.addEventListener('click', e => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+    });
+
+    // =========================================================
+    // 2. КАЛЬКУЛЯТОР СМЕТЫ
+    // =========================================================
+    const SERVICES = {
+      video: { name: 'Видеосъёмка (Reels / ролики)', unitLabel: '02 / Количество роликов', unit: 'шт.', base: 0, perUnit: 2250 },
+      photo: { name: 'Фотосъёмка', unitLabel: '02 / Длительность съёмки', unit: 'ч.', base: 0, perUnit: 3500 },
+      combo: { name: 'Комбо (Фото + Видео)', unitLabel: '02 / Часов съёмки + 1 ролик', unit: 'ч.', base: 2000, perUnit: 3500 },
+      edit:  { name: 'Только монтаж', unitLabel: '02 / Количество роликов', unit: 'шт.', base: 0, perUnit: 1500 }
+    };
+
+    let currentService = 'video';
+    const volumeRange = document.getElementById('volumeRange');
+    const volumeLabel = document.getElementById('volumeLabel');
+    const volumeDisplay = document.getElementById('volumeDisplay');
+    const summaryLines = document.getElementById('summaryLines');
+    const priceRangeEl = document.getElementById('priceRange');
+    const tgEstimateLink = document.getElementById('tgEstimateLink');
+    const copyHint = document.getElementById('copyHint');
+    let lastEstimateText = '';
+
+    function formatRub(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    }
+
+    function updateEstimate() {
+      const cfg = SERVICES[currentService];
+      const count = Number(volumeRange.value);
+      volumeLabel.textContent = cfg.unitLabel;
+      volumeDisplay.textContent = `${count} ${cfg.unit}`;
+
+      let total = cfg.base + cfg.perUnit * count;
+      const selectedAddons = [];
+
+      document.querySelectorAll('.addon-check:checked').forEach(ch => {
+        const price = Number(ch.dataset.price);
+        total += price;
+        selectedAddons.push({ name: ch.dataset.name, price });
+      });
+
+      const minPrice = Math.round((total * 0.9) / 500) * 500;
+      const maxPrice = Math.round((total * 1.15) / 500) * 500;
+
+      summaryLines.innerHTML = `
+        <div class="summary-line"><span>Формат</span><span>${cfg.name}</span></div>
+        <div class="summary-line"><span>Объём</span><span>${count} ${cfg.unit}</span></div>
+        ${selectedAddons.map(a => `<div class="summary-line"><span>${a.name}</span><span>+${formatRub(a.price)}</span></div>`).join('')}
+      `;
+
+      priceRangeEl.textContent = `${formatRub(minPrice)} — ${formatRub(maxPrice)}`;
+
+      lastEstimateText = [
+        'Привет! Хочу обсудить съёмку:',
+        `• Формат: ${cfg.name}`,
+        `• Объём: ${count} ${cfg.unit}`,
+        selectedAddons.length ? `• Доп. опции: ${selectedAddons.map(a => a.name).join(', ')}` : null,
+        `• Ориентир по смете: ${formatRub(minPrice)} — ${formatRub(maxPrice)}`
+      ].filter(Boolean).join('\n');
+
+      tgEstimateLink.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(lastEstimateText)}`;
+    }
+
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentService = btn.dataset.type;
+        updateEstimate();
+      });
+    });
+
+    volumeRange.addEventListener('input', updateEstimate);
+    document.querySelectorAll('.addon-check').forEach(ch => ch.addEventListener('change', updateEstimate));
+
+    document.getElementById('copyEstimateBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastEstimateText);
+        copyHint.textContent = 'Расчёт скопирован — можно вставлять в чат';
+        setTimeout(() => (copyHint.textContent = ''), 2600);
+      } catch (e) {
+        copyHint.textContent = 'Не удалось скопировать автоматически';
+      }
+    });
+
+    updateEstimate();
+    loadFromSheet();
+  </script>
+</body>
+</html>
