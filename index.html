@@ -654,7 +654,74 @@
       line-height: 1.45;
     }
 
-    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .qty-input {
+      width: 90px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease;
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .qty-input:focus { border-color: var(--blue); }
+
+    .discount-badge {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .discount-badge.muted {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
 
     .addons { display: grid; gap: 10px; }
     .addon-item {
@@ -843,7 +910,7 @@
           <div class="hero-pill">Челябинск · Удалённо</div>
           <div class="hero-pill status">
             <span class="pulse-dot"></span>
-            Открыта запись на декабрь
+            <span id="bookingStatus">Открыта запись</span>
           </div>
         </div>
 
@@ -1029,7 +1096,12 @@
                 <span id="volumeLabel">02 / Количество роликов</span>
                 <strong id="volumeDisplay">1 шт.</strong>
               </div>
-              <input type="range" id="volumeRange" min="1" max="10" value="1" />
+              <div class="volume-control">
+                <button type="button" class="qty-btn" id="qtyMinus">−</button>
+                <input type="number" class="qty-input" id="volumeInput" min="1" max="100" value="1" />
+                <button type="button" class="qty-btn" id="qtyPlus">+</button>
+              </div>
+              <div id="discountHint"></div>
             </div>
 
             <div class="calc-group">
@@ -1184,10 +1256,15 @@
 
   <script>
     // =========================================================
-    // 1. НАСТРОЙКИ
+    // 1. НАСТРОЙКИ И АВТО-МЕСЯЦ ЗАПИСИ
     // =========================================================
     const TELEGRAM_USERNAME = 'Nikita_Kovalenkov';
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1JodvtOaikVVvMz_b2GCkf-1TRpzqpOD875XRqeN7K1_FOiSGa0uHwN0x6YLqxpvsY-SwPiC6kgUL/pub?gid=0&single=true&output=csv';
+
+    const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+    const now = new Date();
+    const monthIdx = now.getDate() >= 25 ? (now.getMonth() + 1) % 12 : now.getMonth();
+    document.getElementById('bookingStatus').textContent = `Открыта запись на ${MONTHS[monthIdx]}`;
 
     // =========================================================
     // 2. КРУГОВОЙ ПЕРЕКЛЮЧАТЕЛЬ (ВИДЕО / ФОТО / МОНТАЖ) + СВАЙП
@@ -1254,7 +1331,6 @@
       setFilter(SLIDES[slideIdx].key);
     });
 
-    // Поддержка свайпа пальцем на мобильных
     const heroSwipe = document.getElementById('heroSwipe');
     let touchStartX = 0;
     let touchEndX = 0;
@@ -1445,19 +1521,28 @@
     });
 
     // =========================================================
-    // 4. КАЛЬКУЛЯТОР СМЕТЫ
+    // 4. КАЛЬКУЛЯТОР СМЕТЫ (ПОЛЕ ВВОДА + СКИДКИ ДО 10%)
     // =========================================================
     const SERVICES = {
-      video: { name: 'Видеосъёмка (Reels / ролики)', unitLabel: '02 / Количество роликов', unit: 'шт.', base: 0, perUnit: 2250 },
-      photo: { name: 'Фотосъёмка', unitLabel: '02 / Длительность съёмки', unit: 'ч.', base: 0, perUnit: 3500 },
-      combo: { name: 'Комбо (Фото + Видео)', unitLabel: '02 / Часов съёмки + 1 ролик', unit: 'ч.', base: 2000, perUnit: 3500 },
-      edit:  { name: 'Только монтаж', unitLabel: '02 / Количество роликов', unit: 'шт.', base: 0, perUnit: 1500 }
+      video: { name: 'Видеосъёмка (Reels / ролики)', unitLabel: '02 / Количество роликов', unit: 'шт.', base: 0, perUnit: 2250, hasDiscount: true },
+      photo: { name: 'Фотосъёмка', unitLabel: '02 / Длительность съёмки', unit: 'ч.', base: 0, perUnit: 3500, hasDiscount: false },
+      combo: { name: 'Комбо (Фото + Видео)', unitLabel: '02 / Часов съёмки + 1 ролик', unit: 'ч.', base: 2000, perUnit: 3500, hasDiscount: false },
+      edit:  { name: 'Только монтаж', unitLabel: '02 / Количество роликов', unit: 'шт.', base: 0, perUnit: 1500, hasDiscount: true }
     };
 
+    function getDiscountRate(count, enabled) {
+      if (!enabled) return 0;
+      if (count >= 20) return 0.10;
+      if (count >= 15) return 0.07;
+      if (count >= 10) return 0.05;
+      return 0;
+    }
+
     let currentService = 'video';
-    const volumeRange = document.getElementById('volumeRange');
+    const volumeInput = document.getElementById('volumeInput');
     const volumeLabel = document.getElementById('volumeLabel');
     const volumeDisplay = document.getElementById('volumeDisplay');
+    const discountHint = document.getElementById('discountHint');
     const summaryLines = document.getElementById('summaryLines');
     const priceRangeEl = document.getElementById('priceRange');
     const tgEstimateLink = document.getElementById('tgEstimateLink');
@@ -1465,18 +1550,34 @@
     let lastEstimateText = '';
 
     function formatRub(n) {
-      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
     }
 
     function updateEstimate() {
       const cfg = SERVICES[currentService];
-      const count = Number(volumeRange.value);
+      let count = parseInt(volumeInput.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 100) count = 100;
+
       volumeLabel.textContent = cfg.unitLabel;
       volumeDisplay.textContent = `${count} ${cfg.unit}`;
 
-      let total = cfg.base + cfg.perUnit * count;
-      const selectedAddons = [];
+      const workSubtotal = cfg.base + cfg.perUnit * count;
+      const discountRate = getDiscountRate(count, cfg.hasDiscount);
+      const discountAmount = Math.round(workSubtotal * discountRate);
+      let total = workSubtotal - discountAmount;
 
+      if (cfg.hasDiscount) {
+        if (discountRate > 0) {
+          discountHint.innerHTML = `<span class="discount-badge">Скидка за объём: −${Math.round(discountRate * 100)}% (−${formatRub(discountAmount)})</span>`;
+        } else {
+          discountHint.innerHTML = `<span class="discount-badge muted">От 10 роликов — 5% · от 15 — 7% · от 20 — 10%</span>`;
+        }
+      } else {
+        discountHint.innerHTML = '';
+      }
+
+      const selectedAddons = [];
       document.querySelectorAll('.addon-check:checked').forEach(ch => {
         const price = Number(ch.dataset.price);
         total += price;
@@ -1489,6 +1590,7 @@
       summaryLines.innerHTML = `
         <div class="summary-line"><span>Формат</span><span>${cfg.name}</span></div>
         <div class="summary-line"><span>Объём</span><span>${count} ${cfg.unit}</span></div>
+        ${discountRate > 0 ? `<div class="summary-line"><span>Скидка за объём (−${Math.round(discountRate * 100)}%)</span><span style="color: var(--blue);">−${formatRub(discountAmount)}</span></div>` : ''}
         ${selectedAddons.map(a => `<div class="summary-line"><span>${a.name}</span><span>+${formatRub(a.price)}</span></div>`).join('')}
       `;
 
@@ -1498,6 +1600,7 @@
         'Привет! Хочу обсудить съёмку:',
         `• Формат: ${cfg.name}`,
         `• Объём: ${count} ${cfg.unit}`,
+        discountRate > 0 ? `• Скидка за объём: −${Math.round(discountRate * 100)}% (−${formatRub(discountAmount)})` : null,
         selectedAddons.length ? `• Доп. опции: ${selectedAddons.map(a => a.name).join(', ')}` : null,
         `• Ориентир по смете: ${formatRub(minPrice)} — ${formatRub(maxPrice)}`
       ].filter(Boolean).join('\n');
@@ -1514,7 +1617,27 @@
       });
     });
 
-    volumeRange.addEventListener('input', updateEstimate);
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      const val = Math.max(1, (parseInt(volumeInput.value, 10) || 1) - 1);
+      volumeInput.value = val;
+      updateEstimate();
+    });
+
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      const val = Math.min(100, (parseInt(volumeInput.value, 10) || 1) + 1);
+      volumeInput.value = val;
+      updateEstimate();
+    });
+
+    volumeInput.addEventListener('input', updateEstimate);
+    volumeInput.addEventListener('blur', () => {
+      let val = parseInt(volumeInput.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > 100) val = 100;
+      volumeInput.value = val;
+      updateEstimate();
+    });
+
     document.querySelectorAll('.addon-check').forEach(ch => ch.addEventListener('change', updateEstimate));
 
     document.getElementById('copyEstimateBtn').addEventListener('click', async () => {
